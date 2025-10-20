@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>背书打卡系统 - 管理员兰芸</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --admin-color: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--admin-color), var(--primary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .admin-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .auth-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .auth-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .user-info {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .user-info.admin {
+            color: var(--admin-color);
+        }
+        
+        .controls {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .table-container {
+            background-color: white;
+            border-radius: 8px;
+            overflow: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            max-height: 70vh;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: var(--primary-color);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .student-name {
+            background-color: var(--light-color);
+            font-weight: bold;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+        }
+        
+        .lesson-header {
+            background-color: var(--secondary-color);
+        }
+        
+        .sub-header {
+            background-color: #8aa8d1;
+            font-size: 0.9rem;
+        }
+        
+        .recitation-cell {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-width: 80px;
+        }
+        
+        .recitation-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
+            z-index: 2;
+        }
+        
+        .not-recited {
+            background-color: #f8f9fa;
+        }
+        
+        .recited {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .recited-recently {
+            background-color: #a3e4a3;
+        }
+        
+        .time-display {
+            font-size: 0.7rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+        
+        .progress-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .progress-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+        
+        .progress-item {
+            margin-bottom: 15px;
+        }
+        
+        .student-progress {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .student-name-progress {
+            width: 120px;
+            font-weight: bold;
+        }
+        
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success-color);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-percent {
+            width: 50px;
+            text-align: right;
+            font-weight: bold;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-admin {
+            background-color: var(--admin-color);
+            color: white;
+        }
+        
+        .btn-admin:hover {
+            background-color: #8e44ad;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .readonly-cell {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .readonly-cell:hover {
+            transform: none;
+            box-shadow: none;
+        }
+        
+        @media (max-width: 768px) {
+            .controls, .auth-section {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .legend {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .admin-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .admin-controls .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="admin-badge">管理员模式</div>
+            <h1>背书打卡系统</h1>
+            <p class="subtitle">管理员：兰芸 - 您拥有完全管理权限</p>
+        </header>
+        
+        <div class="auth-section">
+            <div class="auth-controls">
+                <span>当前身份：</span>
+                <select id="role-selector">
+                    <option value="student">学生</option>
+                    <option value="admin" selected>管理员 (兰芸)</option>
+                </select>
+                <select id="student-selector">
+                    <!-- 学生选项将通过JavaScript动态生成 -->
+                </select>
+                <button class="btn btn-admin" id="login-btn">切换身份</button>
+            </div>
+            <div class="user-info admin" id="user-info">
+                管理员：兰芸 (可管理所有进度)
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="admin-controls">
+                <button class="btn btn-primary" id="save-btn">保存进度</button>
+                <button class="btn btn-warning" id="export-btn">导出数据</button>
+                <button class="btn btn-danger" id="reset-btn">重置所有进度</button>
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #f8f9fa;"></div>
+                    <span>未背诵</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #a3e4a3;"></div>
+                    <span>近期背诵</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #2ecc71;"></div>
+                    <span>已背诵</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="recitation-table">
+                <thead>
+                    <!-- 表头将通过JavaScript动态生成 -->
+                </thead>
+                <tbody>
+                    <!-- 表格内容将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="progress-section">
+            <h2 class="progress-title">学生背诵进度对比</h2>
+            <div id="progress-container">
+                <!-- 进度条将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>背书打卡系统 &copy; 2023 - 管理员：兰芸</p>
+        </footer>
+    </div>
+
+    <script>
+        // 学生数据
+        const students = [
+            "邓人仁", "区家铭", "王梓鉴", "白惠中", "陈沛诗",
+            "刘绮桐", "罗茵同", "刘芷甄", "盘文婧", "陈嘉楷",
+            "霍建宁", "李思仪", "罗一峰", "翁荷", "张易轩",
+            "杨扬鑫", "王霁璞", "梁家睿", "张紫淇", "张紫涵",
+            "林子杰", "郑宇廷", "钟奕翔", "黄彦柏", "韩政羽",
+            "萧杰恒", "梁致中"
+        ];
+
+        // 管理员账户
+        const adminUser = {
+            name: "兰芸",
+            role: "admin"
+        };
+
+        // 课文数据
+        const lessons = [
+            { id: 1, title: "論仁論孝論君子", category: "先秦散文" },
+            { id: 2, title: "魚我所欲也", category: "先秦散文" },
+            { id: 3, title: "勸學", category: "先秦散文" },
+            { id: 4, title: "逍遙遊", category: "先秦散文" },
+            { id: 5, title: "廉頗藺相如列傳", category: "漢魏文章" },
+            { id: 6, title: "出師表", category: "漢魏文章" },
+            { id: 7, title: "岳陽樓記", category: "唐宋古文" },
+            { id: 8, title: "師說", category: "唐宋古文" },
+            { id: 9, title: "始得西山宴遊記", category: "唐宋古文" },
+            { id: 10, title: "六國論", category: "唐宋古文" },
+            { id: 11, title: "唐詩", category: "唐詩宋詞" },
+            { id: 12, title: "宋詞", category: "唐詩宋詞" }
+        ];
+
+        // 背诵类型
+        const recitationTypes = ["原文", "注释", "主旨"];
+
+        // 初始化数据
+        let recitationData = JSON.parse(localStorage.getItem('recitationData')) || {};
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || adminUser;
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initAuthSection();
+            renderTable();
+            renderProgressBars();
+            updateUIByRole();
+            
+            // 绑定事件
+            document.getElementById('login-btn').addEventListener('click', login);
+            document.getElementById('save-btn').addEventListener('click', saveData);
+            document.getElementById('export-btn').addEventListener('click', exportData);
+            document.getElementById('reset-btn').addEventListener('click', resetData);
+        });
+
+        // 初始化身份验证部分
+        function initAuthSection() {
+            const studentSelector = document.getElementById('student-selector');
+            studentSelector.innerHTML = '';
+            
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student;
+                option.textContent = student;
+                studentSelector.appendChild(option);
+            });
+            
+            // 设置当前用户
+            if (currentUser.role === 'admin') {
+                document.getElementById('role-selector').value = 'admin';
+                document.getElementById('student-selector').style.display = 'none';
+                document.getElementById('user-info').textContent = '管理员：兰芸 (可管理所有进度)';
+                document.getElementById('user-info').className = 'user-info admin';
+            } else {
+                document.getElementById('student-selector').value = currentUser.name;
+                document.getElementById('user-info').textContent = `学生: ${currentUser.name} (只能修改自己的进度)`;
+                document.getElementById('user-info').className = 'user-info';
+            }
+        }
+
+        // 登录/切换身份
+        function login() {
+            const role = document.getElementById('role-selector').value;
+            const studentName = document.getElementById('student-selector').value;
+            
+            if (role === 'student' && !studentName) {
+                alert('请选择您的姓名');
+                return;
+            }
+            
+            if (role === 'admin') {
+                currentUser = adminUser;
+            } else {
+                currentUser = {
+                    role: 'student',
+                    name: studentName
+                };
+            }
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            updateUIByRole();
+            renderTable();
+        }
+
+        // 根据角色更新UI
+        function updateUIByRole() {
+            const userInfo = document.getElementById('user-info');
+            const resetBtn = document.getElementById('reset-btn');
+            const exportBtn = document.getElementById('export-btn');
+            const studentSelector = document.getElementById('student-selector');
+            const adminControls = document.querySelector('.admin-controls');
+            
+            if (currentUser.role === 'admin') {
+                userInfo.textContent = '管理员：兰芸 (可管理所有进度)';
+                userInfo.className = 'user-info admin';
+                resetBtn.style.display = 'inline-block';
+                exportBtn.style.display = 'inline-block';
+                studentSelector.style.display = 'none';
+                adminControls.style.display = 'flex';
+            } else {
+                userInfo.textContent = `学生: ${currentUser.name} (只能修改自己的进度)`;
+                userInfo.className = 'user-info';
+                resetBtn.style.display = 'none';
+                exportBtn.style.display = 'none';
+                studentSelector.style.display = 'inline-block';
+                adminControls.style.display = 'none';
+            }
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const table = document.getElementById('recitation-table');
+            const thead = table.querySelector('thead');
+            const tbody = table.querySelector('tbody');
+            
+            // 清空表格
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            
+            // 创建表头
+            const headerRow1 = document.createElement('tr');
+            const headerRow2 = document.createElement('tr');
+            
+            // 第一列表头 - 学生姓名
+            const studentHeader = document.createElement('th');
+            studentHeader.rowSpan = 2;
+            studentHeader.textContent = '学生姓名';
+            studentHeader.className = 'student-name';
+            headerRow1.appendChild(studentHeader);
+            
+            // 课文表头
+            lessons.forEach(lesson => {
+                const lessonHeader = document.createElement('th');
+                lessonHeader.colSpan = 3;
+                lessonHeader.textContent = `${lesson.id}. ${lesson.title}`;
+                lessonHeader.className = 'lesson-header';
+                headerRow1.appendChild(lessonHeader);
+                
+                // 子表头 - 原文、注释、主旨
+                recitationTypes.forEach(type => {
+                    const subHeader = document.createElement('th');
+                    subHeader.textContent = type;
+                    subHeader.className = 'sub-header';
+                    headerRow2.appendChild(subHeader);
+                });
+            });
+            
+            thead.appendChild(headerRow1);
+            thead.appendChild(headerRow2);
+            
+            // 创建学生行
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                
+                // 学生姓名单元格
+                const studentCell = document.createElement('td');
+                studentCell.textContent = student;
+                studentCell.className = 'student-name';
+                row.appendChild(studentCell);
+                
+                // 为每篇课文创建三个单元格
+                lessons.forEach(lesson => {
+                    recitationTypes.forEach(type => {
+                        const cell = document.createElement('td');
+                        cell.dataset.student = student;
+                        cell.dataset.lesson = lesson.id;
+                        cell.dataset.type = type;
+                        
+                        // 检查是否有背诵记录
+                        const record = getRecitationRecord(student, lesson.id, type);
+                        if (record) {
+                            const now = new Date();
+                            const recordDate = new Date(record.timestamp);
+                            const daysDiff = Math.floor((now - recordDate) / (1000 * 60 * 60 * 24));
+                            
+                            if (daysDiff <= 7) {
+                                cell.className = 'recitation-cell recited-recently';
+                            } else {
+                                cell.className = 'recitation-cell recited';
+                            }
+                            
+                            cell.innerHTML = `✓<div class="time-display">${formatDate(recordDate)}</div>`;
+                        } else {
+                            cell.className = 'recitation-cell not-recited';
+                            cell.textContent = '○';
+                        }
+                        
+                        // 根据权限设置单元格是否可编辑
+                        if (currentUser.role === 'admin' || 
+                            (currentUser.role === 'student' && currentUser.name === student)) {
+                            cell.addEventListener('click', toggleRecitation);
+                        } else {
+                            cell.classList.add('readonly-cell');
+                        }
+                        
+                        row.appendChild(cell);
+                    });
+                });
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // 获取背诵记录
+        function getRecitationRecord(student, lessonId, type) {
+            if (!recitationData[student]) return null;
+            if (!recitationData[student][lessonId]) return null;
+            return recitationData[student][lessonId][type] || null;
+        }
+
+        // 切换背诵状态
+        function toggleRecitation() {
+            const student = this.dataset.student;
+            const lessonId = parseInt(this.dataset.lesson);
+            const type = this.dataset.type;
+            
+            // 学生只能修改自己的记录
+            if (currentUser.role === 'student' && currentUser.name !== student) {
+                alert('您只能修改自己的背诵记录');
+                return;
+            }
+            
+            // 初始化数据结构
+            if (!recitationData[student]) {
+                recitationData[student] = {};
+            }
+            if (!recitationData[student][lessonId]) {
+                recitationData[student][lessonId] = {};
+            }
+            
+            // 切换状态
+            if (recitationData[student][lessonId][type]) {
+                // 如果已记录，则删除记录
+                delete recitationData[student][lessonId][type];
+                
+                // 如果该课文没有其他记录，删除课文条目
+                if (Object.keys(recitationData[student][lessonId]).length === 0) {
+                    delete recitationData[student][lessonId];
+                }
+                
+                // 如果该学生没有其他记录，删除学生条目
+                if (Object.keys(recitationData[student]).length === 0) {
+                    delete recitationData[student];
+                }
+                
+                this.className = 'recitation-cell not-recited';
+                this.textContent = '○';
+            } else {
+                // 记录背诵
+                recitationData[student][lessonId][type] = {
+                    timestamp: new Date().toISOString()
+                };
+                
+                this.className = 'recitation-cell recited-recently';
+                this.innerHTML = `✓<div class="time-display">${formatDate(new Date())}</div>`;
+            }
+            
+            // 更新进度条
+            renderProgressBars();
+        }
+
+        // 渲染进度条
+        function renderProgressBars() {
+            const container = document.getElementById('progress-container');
+            container.innerHTML = '';
+            
+            // 计算每个学生的进度
+            const studentProgress = students.map(student => {
+                let totalItems = lessons.length * recitationTypes.length;
+                let completedItems = 0;
+                
+                if (recitationData[student]) {
+                    lessons.forEach(lesson => {
+                        if (recitationData[student][lesson.id]) {
+                            recitationTypes.forEach(type => {
+                                if (recitationData[student][lesson.id][type]) {
+                                    completedItems++;
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                const percentage = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+                
+                return {
+                    student,
+                    percentage,
+                    completedItems,
+                    totalItems
+                };
+            });
+            
+            // 按进度排序
+            studentProgress.sort((a, b) => b.percentage - a.percentage);
+            
+            // 渲染进度条
+            studentProgress.forEach(progress => {
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-item';
+                
+                const studentProgressDiv = document.createElement('div');
+                studentProgressDiv.className = 'student-progress';
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'student-name-progress';
+                nameDiv.textContent = progress.student;
+                
+                const progressBarContainer = document.createElement('div');
+                progressBarContainer.className = 'progress-bar-container';
+                
+                const progressBar = document.createElement('div');
+                progressBar.className = 'progress-bar';
+                progressBar.style.width = `${progress.percentage}%`;
+                
+                const percentDiv = document.createElement('div');
+                percentDiv.className = 'progress-percent';
+                percentDiv.textContent = `${progress.percentage}%`;
+                
+                progressBarContainer.appendChild(progressBar);
+                studentProgressDiv.appendChild(nameDiv);
+                studentProgressDiv.appendChild(progressBarContainer);
+                studentProgressDiv.appendChild(percentDiv);
+                progressItem.appendChild(studentProgressDiv);
+                
+                container.appendChild(progressItem);
+            });
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            return `${month}-${day}`;
+        }
+
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('recitationData', JSON.stringify(recitationData));
+            alert('进度已保存！');
+        }
+
+        // 导出数据
+        function exportData() {
+            if (currentUser.role !== 'admin') {
+                alert('只有管理员可以导出数据');
+                return;
+            }
+            
+            const dataStr = JSON.stringify(recitationData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `背书打卡数据_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+
+        // 重置数据
+        function resetData() {
+            if (currentUser.role !== 'admin') {
+                alert('只有管理员可以重置所有进度');
+                return;
+            }
+            
+            if (confirm('确定要重置所有背诵记录吗？此操作不可撤销！')) {
+                recitationData = {};
+                localStorage.removeItem('recitationData');
+                renderTable();
+                renderProgressBars();
+                alert('所有记录已重置！');
+            }
+        }
+    </script>
+</body>
+</html>
